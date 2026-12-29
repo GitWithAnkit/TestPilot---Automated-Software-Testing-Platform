@@ -1,3 +1,4 @@
+from .evaluation import evaluate
 import json, os, base64, subprocess, threading, shutil, time, contextlib, re
 from concurrent.futures import ThreadPoolExecutor
 from flask import request, abort
@@ -197,10 +198,6 @@ def execute(path, rid):
                 "UPDATE runs SET status='error',summary=? WHERE id=?",
                 (dump(dict(error=message, duration=time.monotonic() - start)), rid),
             )
-
-
-def evaluate(report, analysis, cases, results):
-    return dict(percent=report["totals"]["percent_covered"] if report else None)
 
 
 def session(db, rid):

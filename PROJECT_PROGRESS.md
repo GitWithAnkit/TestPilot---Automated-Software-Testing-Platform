@@ -17,3 +17,6 @@ Added planning.py, ai.py, doctest literal extraction and immutable suite review 
 
 ## 4 · Execution
 Implemented backend/execution.py, runner Dockerfile, fixed dependency set and harness, asynchronous queue, timeout, cleanup and runner tests. Host receives bounded output only. The first non-root run caught image file permissions. COPY now sets mode 0644. Real rerun passed the Flask ping and detected the deliberate defect (1 pass, 1 failure, 100% coverage). Image built with a temporary BuildKit CA secret to satisfy Cloud TLS. Phase 5 adds detail to coverage.
+
+## 5 · Evaluation
+Added evaluation.py, coverage detail and tests for zero-hit functions, branch totals, route gaps and failure classification. Retained coverage.py's combined percentage, with separate statement and branch counts. The offline suite passes 16 checks with one Docker check gated by PILOT_DOCKER. UI and export follow.
