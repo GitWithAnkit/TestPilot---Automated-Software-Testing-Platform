@@ -127,7 +127,9 @@ def pdf(report):
     ]:
         write(title, True)
         for item in a[key][:150] or ["None detected"]:
-            if key == "routes":
+            if isinstance(item, str):
+                write(item)
+            elif key == "routes":
                 write(
                     f"{item['method']} {item['path']}  ->  {item['handler']} ({item['framework']})"
                 )

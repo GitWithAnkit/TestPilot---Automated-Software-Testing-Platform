@@ -23,3 +23,9 @@ Added evaluation.py, coverage detail and tests for zero-hit functions, branch to
 
 ## 6 · Integrated user interface
 Added React and Vite, responsive CSS and flight illustration, all eight sections, activity and computed outcome chart, dark theme, project history, test review, coverage gaps, reports.py and PDF snapshots. npm run build passed. Verified at 1440, 1120 and 390 px. Fixed hidden mobile project names and banner sizing. Playwright submitted a ZIP, generated and ran five selected cases in Docker, checked both failures and 93.8% coverage, exported PDF and switched themes. Reviewed PDF pages. Phase 7 expands the bundled scenarios and failure checks.
+
+## 7 · End-to-end acceptance
+
+Added requirements-dev.txt and tests/test_samples.py, expanded planner and runner tests, reduced path validation overhead, and fixed the report renderer. The first comprehensive run caught a PDF regression in which an empty section's text was indexed as a finding. Repaired the renderer and checked all five example PDF responses and both pages of the checkout report.
+
+Final integrated run used PILOT_BROWSER=1 PILOT_DOCKER=1 python -m pytest -q --tb=short. **30 checks passed in 123.49 seconds, zero skipped.** This includes real Flask, FastAPI, SQLite, multi-module, library and deliberate defect tests, a startup exception, basic Django discovery, unspecified cases, invalid inputs, missing Docker and mocked timeout cleanup. The sample dashboard separately records 19 passes and two expected failures across five real runs. No runner containers remained. Gemini calls used mocks. Phase 8 is documentation and delivery.

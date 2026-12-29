@@ -63,3 +63,37 @@ def fee(x):return x - 2
         and r["summary"]["passed"] == 1
         and r["summary"]["failed"] == 1
     ), r
+
+
+def test_missing_docker(client, monkeypatch):
+    monkeypatch.setattr("backend.execution.shutil.which", lambda _: None)
+    r = run(
+        client, {"tool.py": "def f():return 7"}, [dict(target="tool.f", expected=7)]
+    )
+    assert r["status"] == "error" and "Docker" in r["summary"]["error"]
+    assert not r["results"]
+
+
+def test_timeout_cleanup(monkeypatch):
+    import io
+    import subprocess
+
+    from backend.execution import run_container
+
+    class Process:
+        stdin = io.BytesIO()
+        stdout = io.BytesIO()
+
+        def wait(self, timeout=None):
+            return 124
+
+        def poll(self):
+            return 124
+
+    removed = []
+    monkeypatch.setattr(subprocess, "Popen", lambda *args, **opts: Process())
+    monkeypatch.setattr(subprocess, "run", lambda argv, **opts: removed.append(argv))
+    monkeypatch.setattr("backend.execution.shutil.which", lambda _: True)
+    with pytest.raises(RuntimeError, match="timed out"):
+        run_container("timeout", {}, lambda _: None)
+    assert removed == [["docker", "rm", "-f", "pilot-timeout"]]

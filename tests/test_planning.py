@@ -62,3 +62,14 @@ def test_ai(monkeypatch):
     assert generate(a, [], Gemini())[0][-1]["source"] == "Gemini suggestion"
     item["code"] = "pass"
     assert not Gemini().suggest(["lib.f"])[0]
+
+
+def test_ai_rate_limit(monkeypatch):
+    import urllib.error
+
+    def fail(*args, **kwargs):
+        raise urllib.error.HTTPError("test", 429, "slow down", {}, None)
+
+    monkeypatch.setenv("GEMINI_API_KEY", "mock")
+    monkeypatch.setattr("urllib.request.urlopen", fail)
+    assert "rate limit" in Gemini().suggest(["x"])[1]

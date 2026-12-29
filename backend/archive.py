@@ -97,8 +97,9 @@ def read_archive(data):
         abort(400, "Damaged or unsupported ZIP")
     if not any(f.endswith(".py") for f in files):
         abort(422, "A Python project with .py source files is required")
+    paths = {f.casefold() for f in files}
     if any(
-        parent.as_posix().casefold() in {f.casefold() for f in files}
+        parent.as_posix().casefold() in paths
         for f in files
         for parent in PurePosixPath(f).parents
     ):
