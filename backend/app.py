@@ -109,6 +109,10 @@ def create_app(directory=None):
                 abort(404)
             return {"deleted": pid}
 
+    from . import discovery
+
+    discovery.register(app, path)
+
     # routes
     @app.get("/")
     @app.get("/<path:item>")
