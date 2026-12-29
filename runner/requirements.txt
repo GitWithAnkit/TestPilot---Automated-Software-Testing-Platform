@@ -1,0 +1,9 @@
+pytest==8.4.2
+coverage==7.10.7
+flask==3.1.2
+fastapi==0.118.0
+uvicorn==0.37.0
+sqlalchemy==2.0.43
+django==5.2.12
+requests==2.32.5
+flask-sqlalchemy==3.1.1

@@ -13,3 +13,7 @@ Corrected positional-only argument handling and fixture response access. All 11 
 
 ## 3 · Planning and generation
 Added planning.py, ai.py, doctest literal extraction and immutable suite review API. Use reviewed JSON specifications for HTTP, function, exception and SQLite assertions. AI suggestions can only supply draft inputs and prose. Verified Google's models, Interactions and structured output documentation. No live credential. Tested missing specifications, wrong implementation, invalid model output and mocked structured advice. Next is execution.
+14 checks passed through phase 3.
+
+## 4 · Execution
+Implemented backend/execution.py, runner Dockerfile, fixed dependency set and harness, asynchronous queue, timeout, cleanup and runner tests. Host receives bounded output only. The first non-root run caught image file permissions. COPY now sets mode 0644. Real rerun passed the Flask ping and detected the deliberate defect (1 pass, 1 failure, 100% coverage). Image built with a temporary BuildKit CA secret to satisfy Cloud TLS. Phase 5 adds detail to coverage.

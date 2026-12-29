@@ -117,6 +117,10 @@ def create_app(directory=None):
 
     planning.register(app, path)
 
+    from . import execution
+
+    execution.register(app, path)
+
     # routes
     @app.get("/")
     @app.get("/<path:item>")
