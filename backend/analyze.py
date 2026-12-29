@@ -50,7 +50,10 @@ def examples(n):
 
 
 def label(node):
-    return ast.unparse(node)[:180] if node else ""
+    try:
+        return ast.unparse(node)[:180] if node else ""
+    except (RecursionError, ValueError, OverflowError):
+        return "<expression omitted>"
 
 
 def literal(node):
@@ -120,13 +123,23 @@ def inspect(files):
                     add(n)
     nodes = {}
     mappings = {}
+    memory_skips = []
     for m, f in mods.items():
         try:
             raw = files[f]
             tree = ast.parse(
                 raw.decode(tokenize.detect_encoding(io.BytesIO(raw).readline)[0])
             )
-        except (SyntaxError, UnicodeError, LookupError, ValueError, RecursionError):
+        except MemoryError:
+            # A single data-heavy module can fill the parser arena. Once
+            # ast.parse unwinds, other modules can still fit in the worker.
+            memory_skips.append(f)
+            out["unresolved"].append(f + " exceeded the parser memory limit")
+            continue
+        except RecursionError:
+            out["unresolved"].append(f + " exceeds the parser nesting limit")
+            continue
+        except (SyntaxError, UnicodeError, LookupError, ValueError, OverflowError):
             out["unresolved"].append(f + " could not be parsed")
             continue
         aliases = mappings[m] = {}
@@ -215,6 +228,8 @@ def inspect(files):
             for n in tree.body:
                 if not isinstance(n, (ast.ClassDef, *FUNC)):
                     database(n, m, out)
+    if memory_skips and not mappings:
+        raise MemoryError
     for name, (m, n, cls) in nodes.items():
         args = n.args
         params = [
@@ -353,6 +368,14 @@ def inspect(files):
     out["deferred"].append(
         "Runtime dispatch, side effects and database state require execution."
     )
+    for fn in out["functions"]:
+        if any(
+            "<expression omitted>" in str(field)
+            for field in (fn["signature"], *fn["returns"], *fn["decorators"])
+        ):
+            out["unresolved"].append(
+                fn["name"] + " has an expression too complex to display"
+            )
     return out
 
 
@@ -401,14 +424,110 @@ def database(node, owner, out):
         )
 
 
-if __name__ == "__main__":
+MEMORY_LIMIT = 384 * 1024**2
+CPU_SECONDS = 6
+RESULT_LIMIT = 4_000_000
+
+
+def windows_limits():
+    """Constrain just this worker with a native Job Object before reading stdin."""
+    import ctypes as ct
+
+    class BasicLimits(ct.Structure):
+        _fields_ = [
+            ("process_time", ct.c_int64),
+            ("job_time", ct.c_int64),
+            ("flags", ct.c_uint32),
+            ("min_working_set", ct.c_size_t),
+            ("max_working_set", ct.c_size_t),
+            ("active_processes", ct.c_uint32),
+            ("affinity", ct.c_size_t),
+            ("priority_class", ct.c_uint32),
+            ("scheduling_class", ct.c_uint32),
+        ]
+
+    class ExtendedLimits(ct.Structure):
+        _fields_ = [
+            ("basic", BasicLimits),
+            ("io_counters", ct.c_uint64 * 6),
+            ("process_memory", ct.c_size_t),
+            ("job_memory", ct.c_size_t),
+            ("peak_process_memory", ct.c_size_t),
+            ("peak_job_memory", ct.c_size_t),
+        ]
+
+    # Win32 handles are pointer-sized, including the GetCurrentProcess pseudo-handle.
+    kernel = ct.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.argtypes = [ct.c_void_p, ct.c_wchar_p]
+    kernel.CreateJobObjectW.restype = ct.c_void_p
+    kernel.SetInformationJobObject.argtypes = [
+        ct.c_void_p,
+        ct.c_int,
+        ct.c_void_p,
+        ct.c_uint32,
+    ]
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = ct.c_void_p
+    kernel.AssignProcessToJobObject.argtypes = [ct.c_void_p, ct.c_void_p]
+    kernel.CloseHandle.argtypes = [ct.c_void_p]
+
+    job = kernel.CreateJobObjectW(None, None)
+    if not job:
+        raise ct.WinError(ct.get_last_error())
+    try:
+        limits = ExtendedLimits()
+        # JOB_OBJECT_LIMIT_PROCESS_TIME | JOB_OBJECT_LIMIT_PROCESS_MEMORY
+        limits.basic.flags = 0x2 | 0x100
+        limits.basic.process_time = CPU_SECONDS * 10_000_000  # 100 ns units
+        limits.process_memory = MEMORY_LIMIT
+        # JobObjectExtendedLimitInformation
+        if not kernel.SetInformationJobObject(
+            job, 9, ct.byref(limits), ct.sizeof(limits)
+        ):
+            raise ct.WinError(ct.get_last_error())
+        if not kernel.AssignProcessToJobObject(job, kernel.GetCurrentProcess()):
+            raise ct.WinError(ct.get_last_error())
+    finally:
+        # The job remains in force for its member until that process exits.
+        kernel.CloseHandle(job)
+
+
+def apply_limits():
+    if sys.platform == "win32":
+        windows_limits()
+        return
+
     import resource
 
-    resource.setrlimit(resource.RLIMIT_AS, (384 * 1024**2,) * 2)
-    resource.setrlimit(resource.RLIMIT_CPU, (6, 6))
-    result = json.dumps(
-        inspect({k: base64.b64decode(v) for k, v in json.load(sys.stdin).items()})
-    )
-    if len(result) > 4_000_000:
-        sys.exit(2)
-    print(result)
+    # Keep tighter inherited limits. macOS maps large system libraries into
+    # virtual memory at startup, so bound data rather than total address space.
+    memory = resource.RLIMIT_DATA if sys.platform == "darwin" else resource.RLIMIT_AS
+    for kind, budget in ((memory, MEMORY_LIMIT), (resource.RLIMIT_CPU, CPU_SECONDS)):
+        soft, hard = resource.getrlimit(kind)
+        cap = min([budget] + [x for x in (soft, hard) if x != resource.RLIM_INFINITY])
+        resource.setrlimit(kind, (cap, cap))
+
+
+def main():
+    try:
+        apply_limits()
+    except (ImportError, OSError, ValueError, AttributeError):
+        return 12
+    try:
+        payload = json.load(sys.stdin)
+        files = {k: base64.b64decode(v) for k, v in payload.items()}
+        del payload
+        findings = inspect(files)
+        result = json.dumps(findings, separators=(",", ":"), allow_nan=False)
+        if len(result) > RESULT_LIMIT:
+            return 13
+        print(result)
+    except MemoryError:
+        return 14
+    except RecursionError:
+        return 15
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

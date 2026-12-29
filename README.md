@@ -6,7 +6,26 @@ TestPilot turns Python application contracts into reviewable pytest suites. It d
 
 ## Run locally
 
-Use Linux, Python 3.12, Node.js 22.12+ or 24, npm and a working Docker Engine with BuildKit. The Python analyzer uses POSIX resource limits. Run one server process per data directory. The default server is for a trusted single operator on localhost. Keep it behind an authenticated private boundary if accessed remotely.
+Use Python 3.12, Node.js 22.12+ or 24, npm and Docker Engine with BuildKit for test execution. Static analysis works independently of Docker. Linux is the fully tested host. The Windows worker uses native Job Objects and was tested here with simulated Windows system calls. Run one server process per data directory. The default server is for a trusted single operator on localhost. Keep it behind an authenticated private boundary if accessed remotely.
+
+### Updating an existing Windows installation
+
+Stop the backend with Ctrl+C. In the existing TestPilot folder containing README.md, replace only backend/analyze.py and backend/discovery.py with their updated versions. Keep the original data directory, virtual environment and .env. Restart the backend from that same directory using your usual command. Reopen **Projects**, select the uploaded project and choose **Analyze project** or **Analyze again**. No re-upload or frontend rebuild is needed for this patch.
+
+### Fresh install on Windows
+
+In PowerShell, run the following from the repository root. Use Docker Desktop in Linux container mode for the image build and test runs. You can skip the Docker command while checking static analysis.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+docker build -t testpilot-runner:1 runner
+.\.venv\Scripts\waitress-serve.exe --listen=127.0.0.1:3000 --call backend.app:create_app
+```
+
+### Fresh install on Linux
 
 Run these commands from the repository root.
 
@@ -93,5 +112,6 @@ The first test command skips browser and real-container checks. The complete com
 - If the dashboard returns 404, build frontend/dist and restart from the repository root.
 - For an execution error, check `docker info` and `docker image inspect testpilot-runner:1` as the same user running TestPilot. No host execution fallback exists.
 - For startup errors, check that the named app imports with the image dependencies, that startup needs no external service, and that the module does not call a blocking server at import time.
-- If analysis exceeds its limits, upload a smaller source tree. Exclude generated code and vendored dependencies.
+- If you see the old generic analysis error on Windows, confirm the server is running from the patched directory. The previous release imported the Unix-only resource module before opening any Python files.
+- If process limit initialization fails, try launching from a normal PowerShell window or running the backend in WSL. If a specific CPU, memory or output limit is reached, remove large generated Python modules or split the source tree. See **Project analysis → Limitations** for skipped files and expressions.
 - If Gemini is unavailable, leave the AI checkbox clear and use local planning. Rate limits and invalid responses appear in the suite notice.
