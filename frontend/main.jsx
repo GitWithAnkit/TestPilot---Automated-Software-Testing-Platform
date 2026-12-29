@@ -589,7 +589,7 @@ function Analysis({ p, a, act, go, refresh }) {
     </>
   );
 }
-function Planner({ p, a, suite: s, go, act, refresh }) {
+function Planner({ p, a, suite: s, go, act, refresh, data }) {
   const [ai, setAI] = useState(false);
   const [specs, setSpecs] = useState(
     pretty(
@@ -702,10 +702,13 @@ function Planner({ p, a, suite: s, go, act, refresh }) {
           <label>
             <input
               type="checkbox"
+              disabled={!data.health?.ai}
               checked={ai}
               onChange={(e) => setAI(e.target.checked)}
             />{" "}
-            Ask Gemini for suggestions and share target names and routes
+            {data.health?.ai
+              ? "Ask Gemini for suggestions and share target names and routes"
+              : "Configure Gemini on the server to enable suggestions"}
           </label>
         </div>
       </Panel>
@@ -793,7 +796,9 @@ function Planner({ p, a, suite: s, go, act, refresh }) {
                       <p>{c.missing}</p>
                       <button
                         className="secondary"
-                        onClick={() => draft(c.spec)}
+                        onClick={() =>
+                          draft({ ...c.spec, objective: c.objective })
+                        }
                       >
                         Add specification
                       </button>
@@ -1174,6 +1179,7 @@ function App() {
     if (page === 0) return <Dashboard {...props} />;
     if (page === 1) return <Projects {...props} all remove={modalSet} />;
     if (page === 6) return <Reports key={p?.id || "all"} {...props} />;
+    const lastRequest = data.health?.last_gemini_request;
     if (page === 7)
       return (
         <Panel title="Workspace settings">
@@ -1187,14 +1193,39 @@ function App() {
             <h3>Gemini</h3>
             <p>
               {data.health?.model} ·{" "}
-              {data.health?.ai
-                ? "Key configured, connection unverified"
-                : "No API key configured"}
+              {data.health?.ai ? "Key configured" : "No API key configured"}
             </p>
-            <p>
-              Set GEMINI_API_KEY and GEMINI_MODEL in the server .env file and
-              restart TestPilot. AI suggestions are opt-in per suite.
-            </p>
+            {data.health?.ai ? (
+              <>
+                {lastRequest ? (
+                  <p role="status">
+                    <b>
+                      {lastRequest.count
+                        ? "Last request succeeded"
+                        : "Last request"}
+                    </b>
+                    {" · "}
+                    {date(lastRequest.time)}
+                    {" · "}
+                    {lastRequest.count
+                      ? lastRequest.count + " validated suggestions"
+                      : lastRequest.notice}
+                  </p>
+                ) : (
+                  <p>No Gemini requests since the server started.</p>
+                )}
+                <p>
+                  Opt in during test generation to share up to 60 target names
+                  and routes. Each suggestion needs your expected result before
+                  it can run.
+                </p>
+              </>
+            ) : (
+              <p>
+                Set GEMINI_API_KEY in the server .env file and restart
+                TestPilot. Local planning works without a key.
+              </p>
+            )}
             <h3>Execution environment</h3>
             <p>
               Docker · Python 3.12 · Network disabled · 512 MB RAM · 1 CPU · 55

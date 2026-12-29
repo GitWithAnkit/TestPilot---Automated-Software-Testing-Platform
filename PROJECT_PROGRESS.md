@@ -34,4 +34,14 @@ Final integrated run used PILOT_BROWSER=1 PILOT_DOCKER=1 python -m pytest -q --t
 
 Completed README.md, docs/API.md, docs/ARCHITECTURE.md, docs/REPORT.md, docs/checkout-report.pdf, docs/TestPilot-presentation.pptx and runner/Dockerfile.ca. The BuildKit variant reproduces the certificate setup used in Cloud. Validated the documented JSON contracts against the inventory and orders catalogs, checked relative links, read both pages of the PDF, and validated the seven-slide PowerPoint package and its speaker notes. The dashboard, health and project endpoints returned 200 on the non-loopback interface after the environment resumed. The private Cloud preview uses port 3000 and restart-on-wake.
 
-**Delivery status** — The eight milestones are complete for the documented subset. Live Gemini remains unverified without a credential. Django execution, arbitrary dependency installation, unsupported dynamic routes and public multi-user hosting remain outside the supported set. See docs/REPORT.md for the final measurements and docs/ARCHITECTURE.md for security and operational limits. All project checkpoints are local.
+**Delivery status** — The eight milestones are complete for the documented subset. The initial release used Gemini mocks. See the follow-up below for live verification. Django execution, arbitrary dependency installation, unsupported dynamic routes and public multi-user hosting remain outside the supported set. See docs/REPORT.md for the final measurements and docs/ARCHITECTURE.md for security and operational limits. All project checkpoints are local.
+
+## Follow-up · Live Gemini verification
+
+Configured the private preview with an owner-readable, Git-ignored environment file. Added process-local provider status to Settings and the health response. The runner starts the Docker client without the API key. Gemini requests carry the key in a header that urllib does not forward on redirects.
+
+A direct request returned HTTP 200. The preview initially lacked the required HTTPS proxy configuration. After restoring the workspace's network settings, one malformed proposal caused the whole response to fall back to local planning. Updated backend/ai.py to check each draft independently and report rejected proposals. Updated planning, execution, the React UI, tests, API reference, guide, report and presentation.
+
+The final live inventory-api trial used gemini-3.5-flash-lite. The saved suite contains twelve local cases and four validated Gemini drafts. One additional draft failed validation. Playwright verified the review form and the Settings status. The run endpoint returned 422 for a draft without an oracle. Only bundled targets were shared during validation. Removed the two unused inventory test suites generated during diagnosis, retaining the successful trial.
+
+Final regression run with PILOT_BROWSER=1 and PILOT_DOCKER=1 passed **33 tests in 117.47 seconds**, zero skipped. Regression tests continue to use mock responses to avoid model charges. Live verification was separate. Verified the sample suite, settings, API responses, built assets, database, source files and distribution package for credential exclusion.

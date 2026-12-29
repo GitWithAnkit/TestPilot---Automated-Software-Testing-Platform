@@ -61,7 +61,16 @@ An environment file is optional. Copy .env.example to .env only if no .env exist
 | GEMINI_API_KEY | unset | Optional server credential. Never put it in a ZIP or browser bundle |
 | GEMINI_MODEL | gemini-3.5-flash-lite | Configurable Gemini model |
 
-Gemini runs only when requested. The request includes up to 60 discovered target names and route patterns. Review those names before enabling it. Source bodies, contracts and run logs are excluded. The adapter requests stateless structured output. Human requirements and deterministic templates control executable assertions. The integration was tested with mocks only.
+Gemini runs only when requested. The request includes up to 60 discovered target names and route patterns. Review those names before enabling it. Source bodies, contracts and run logs are excluded. The adapter requests stateless structured output. Human requirements and deterministic templates control executable assertions. A live trial with the bundled inventory project validated four suggestions and filtered out one invalid draft. Counts vary by response. Automated tests use mocks to avoid spending quota.
+
+### Use Gemini
+
+1. Set GEMINI_API_KEY in the server environment or a private .env file with owner-only permissions. Restart the server after changing it. This source distribution excludes credentials. Keep credentials out of pasted text and rotate exposed values.
+2. Open **Settings**. A configured key enables the option. TestPilot only marks success after a validated response. The last request summary is in memory and resets on restart.
+3. Open **Test generation** for an analyzed project. Check **Ask Gemini for suggestions** and choose **Generate suite**. This sends a request to Google and may consume API quota. No request runs on startup or while viewing a project.
+4. Expand a **Gemini suggestion** and choose **Add specification**. Review its proposed input. Supply the expected result, HTTP status or exception from a trusted source, then generate a new suite and review the resulting assertion. Leave Gemini unchecked for this follow-up if you only want to compile your contract.
+
+The server needs HTTPS access to generativelanguage.googleapis.com. If your private server requires an outbound proxy, ensure its service environment receives your trusted HTTPS_PROXY, NO_PROXY and SSL_CERT_FILE settings. Do not disable certificate verification.
 
 Back up the complete private directory while the server is stopped, or use SQLite's online backup API. Normal startup preserves completed records and marks interrupted runs as errors. Project deletion cascades through the linked history. Database files contain original archives, source fragments, results and logs in plaintext. File deletion does not guarantee forensic erasure.
 

@@ -6,6 +6,7 @@ from flask import Flask, abort, request, send_from_directory
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
 
+from .ai import Gemini
 from .archive import MB, read_archive
 from .db import (
     HISTORY,
@@ -31,6 +32,7 @@ def create_app(directory=None):
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = path / "pilot.sqlite"
     initialize(path)
+    provider = Gemini()
 
     @app.before_request
     def guard():
@@ -55,7 +57,8 @@ def create_app(directory=None):
         return {
             "status": "ok",
             "ai": bool(os.getenv("GEMINI_API_KEY")),
-            "model": os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite",
+            "model": provider.model,
+            "last_gemini_request": provider.last_request,
         }
 
     @app.get("/api/projects")
@@ -116,7 +119,7 @@ def create_app(directory=None):
 
     from . import planning
 
-    planning.register(app, path)
+    planning.register(app, path, provider)
 
     from . import execution
 

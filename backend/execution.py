@@ -73,8 +73,11 @@ def run_container(rid, job, progress, timeout=65):
     name = "pilot-" + rid
     if not shutil.which("docker"):
         raise RuntimeError("Docker is not installed on the server.")
+    docker_env = os.environ.copy()
+    docker_env.pop("GEMINI_API_KEY", None)
     proc = subprocess.Popen(
         command(name),
+        env=docker_env,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -130,7 +133,12 @@ def run_container(rid, job, progress, timeout=65):
             proc.kill()
             proc.wait()
         with contextlib.suppress(OSError, subprocess.TimeoutExpired):
-            subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=6)
+            subprocess.run(
+                ["docker", "rm", "-f", name],
+                env=docker_env,
+                capture_output=True,
+                timeout=6,
+            )
 
 
 def execute(path, rid):

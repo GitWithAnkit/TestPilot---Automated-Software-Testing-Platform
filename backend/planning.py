@@ -3,7 +3,7 @@ import re
 
 from flask import abort, request
 
-from .ai import Gemini
+from .ai import Provider
 from .archive import read_archive
 from .db import connect, decode, dump, now, one, rows, uid
 
@@ -270,7 +270,7 @@ def generate(data, specs, provider=None):
                     )
                 )
     notice = "Local planner"
-    if provider:
+    if provider and len(cases) < 180:
         advice, notice = provider.suggest(list(catalog)[:60])
         for key, title, inputs, missing in advice:
             cases.append(
@@ -290,7 +290,7 @@ def suite(db, sid):
     return s
 
 
-def register(app, path):
+def register(app, path, provider: Provider):
     @app.get("/api/suites/<sid>")
     def review(sid):
         with connect(path) as db:
@@ -324,7 +324,7 @@ def register(app, path):
         except (ValueError, RecursionError):
             abort(422, "Invalid testpilot.json or non-finite inputs")
         cases, notice = generate(
-            a["data"], specs, Gemini() if body.get("ai") is True else None
+            a["data"], specs, provider if body.get("ai") is True else None
         )
         if request.path.endswith("/plan"):
             return dict(cases=cases, notice=notice)

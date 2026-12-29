@@ -4,7 +4,7 @@ All routes below are relative to /api. Responses use JSON except for the PDF. Er
 
 | Method and path | Request and response |
 | --- | --- |
-| GET /health | API status, key presence and model name. No call to the provider or Docker |
+| GET /health | API status, key presence, model name and last_gemini_request. No call to the provider or Docker |
 | GET /projects | Project list with counts, run history and report index |
 | POST /projects | Multipart field file containing a ZIP. Returns project metadata and id with 201 |
 | GET /projects/{pid} | Metadata and analysis history, plans and sessions |
@@ -40,6 +40,12 @@ curl "$base/reports/$report_id/pdf" -o report.pdf
 ```
 
 Set each shell variable to the id returned by the previous step. Choose case_id from a reviewed ready case. Poll the run until it reaches a terminal state before asking for coverage or creating a report.
+
+## Optional Gemini planning
+
+Send the JSON boolean ai set to true on either planning endpoint. Omitting it keeps the request local. An unavailable provider leaves the local cases in place. The suite notice describes fallback or rejected drafts. The server checks the response structure, target membership and input fields before accepting each draft. A review case has source Gemini suggestion, status Needs spec and null code. Selecting its ID for execution returns 422. To use it, review its inputs and include an explicit contract in a subsequent specs array.
+
+GET /health returns last_gemini_request as null until a provider attempt in the current server process. Afterward it contains the UTC time, validated draft count and a sanitized notice. The health endpoint does not trigger chargeable requests.
 
 ## Test planning
 

@@ -64,9 +64,15 @@ The full platform suite passed **30 checks in 123.49 seconds**, with real Docker
 
 Playwright uploaded a ZIP, inspected a route, generated a suite, ran selected cases, opened coverage, downloaded a PDF and verified dark mode and mobile project visibility. Regression tests reopened saved data from a fresh application instance and verified deletion cascades. Manual rendering checks covered desktop, tablet, phone and both pages of the sample report. The test cycle exposed a non-root image permission problem, an argument parsing bug, hidden mobile table cells and a PDF empty-section regression. The final pass includes fixes for all four.
 
+#### Live Gemini follow-up
+
+The server made a successful structured request to Google using gemini-3.5-flash-lite. The inventory-api trial shared only the bundled project's target names and route patterns. TestPilot retained four proposed inputs, rejected one invalid draft and preserved the original twelve local cases. Playwright confirmed that the four drafts were visible and disabled for execution. The review form preserved the selected target and objective. The API returned HTTP 422 when asked to run a draft without a contract.
+
+The new suite lives in the sample project's history. It introduces no new execution outcomes and is separate from the original five-run demonstration. No actual user-uploaded project was sent to Google for this verification.
+
 ### 6. Threats to validity
 
-The examples are small and use synthetic requirements. There is no comparison against a manually written suite, no representative estimate of testing effort saved and no evidence that all possible defects would be caught. The default validation check assumes ordinary FastAPI behavior. A custom exception handler can change its expected status. The analyzer cannot reliably reconstruct runtime dispatch, factory configuration or external dependencies. Docker restricts the execution environment but does not guarantee security or trustworthy measurements against a hostile project. The evaluation used mocks for Gemini and made no claims about live model quality.
+The examples are small and use synthetic requirements. There is no comparison against a manually written suite, no representative estimate of testing effort saved and no evidence that all possible defects would be caught. The default validation check assumes ordinary FastAPI behavior. A custom exception handler can change its expected status. The analyzer cannot reliably reconstruct runtime dispatch, factory configuration or external dependencies. Docker restricts the execution environment but does not guarantee security or trustworthy measurements against a hostile project. The regression suite uses mocks for Gemini. A separate live trial confirms connectivity and draft handling on one sample. It cannot establish general model quality.
 
 ### 7. Conclusion
 
@@ -81,3 +87,7 @@ Within the supported examples, independent expected results allowed the platform
 - [FastAPI validation handling](https://fastapi.tiangolo.com/tutorial/handling-errors/) documents request validation and overrides.
 - Google's [model directory](https://ai.google.dev/gemini-api/docs/models), [structured outputs](https://ai.google.dev/gemini-api/docs/structured-output) and [Interactions API](https://ai.google.dev/gemini-api/docs/interactions) informed the optional provider adapter.
 - The [sample sources](../samples/), [regression tests](../tests/) and [development log](../PROJECT_PROGRESS.md) accompany this report.
+
+### Follow-up verification record
+
+After the Gemini integration changes, the complete platform regression suite passed 33 tests in 117.47 seconds. The three new tests cover the review workflow and rejection of invalid drafts, including a mixed response with both valid and invalid proposals. The original demonstration table remains a record of the first five runs.
