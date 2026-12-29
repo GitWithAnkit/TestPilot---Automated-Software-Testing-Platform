@@ -1,22 +1,23 @@
 import os
 from pathlib import Path
-from flask import Flask, request, abort, send_from_directory
+
+from dotenv import load_dotenv
+from flask import Flask, abort, request, send_from_directory
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
-from dotenv import load_dotenv
+
+from .archive import MB, read_archive
 from .db import (
-    connect,
-    initialize,
-    rows,
-    one,
-    uid,
-    now,
-    details,
-    PROJECTS,
     HISTORY,
+    PROJECTS,
+    connect,
     decode,
+    details,
+    initialize,
+    now,
+    rows,
+    uid,
 )
-from .archive import read_archive, MB
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -120,6 +121,10 @@ def create_app(directory=None):
     from . import execution
 
     execution.register(app, path)
+
+    from . import reports
+
+    reports.register(app, path)
 
     # routes
     @app.get("/")

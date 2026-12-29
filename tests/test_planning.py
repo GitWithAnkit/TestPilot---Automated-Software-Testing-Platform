@@ -1,8 +1,11 @@
-from backend.planning import generate
-from backend.analyze import inspect
-from backend.ai import Gemini
+import io
+import json
+
 from conftest import upload
-import json, io
+
+from backend.ai import Gemini
+from backend.analyze import inspect
+from backend.planning import generate
 
 
 def test_independent(client):

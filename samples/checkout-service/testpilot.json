@@ -1,0 +1,48 @@
+[
+  {
+    "target": "POST /checkout",
+    "json": {
+      "price": 100,
+      "coupon": 20
+    },
+    "status": 200,
+    "expected": {
+      "total": 80
+    },
+    "objective": "Apply the discount at checkout"
+  },
+  {
+    "target": "POST /checkout",
+    "json": {
+      "price": 30
+    },
+    "status": 200,
+    "expected": {
+      "total": 30
+    }
+  },
+  {
+    "target": "POST /checkout",
+    "json": {},
+    "status": 400,
+    "keys": [
+      "error"
+    ]
+  },
+  {
+    "target": "totals.charge",
+    "args": [
+      100,
+      20
+    ],
+    "expected": 80
+  },
+  {
+    "target": "totals.charge",
+    "args": [
+      0,
+      0
+    ],
+    "expected": 0
+  }
+]

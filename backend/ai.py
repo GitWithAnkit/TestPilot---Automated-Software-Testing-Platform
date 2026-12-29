@@ -1,7 +1,11 @@
 """Advisory provider. Never accepts an assertion or executable expression."""
 
-import os, json, urllib.request, urllib.error
+import json
+import os
+import urllib.error
+import urllib.request
 from typing import Protocol
+
 from pydantic import BaseModel, ConfigDict, Field
 
 MODEL = "gemini-3.5-flash-lite"

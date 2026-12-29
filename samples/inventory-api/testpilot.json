@@ -1,0 +1,57 @@
+[
+  {
+    "target": "GET /inventory",
+    "query": {
+      "quantity": 10
+    },
+    "status": 200,
+    "expected": {
+      "available": true
+    }
+  },
+  {
+    "target": "GET /inventory",
+    "query": {
+      "quantity": "n/a"
+    },
+    "status": 422
+  },
+  {
+    "target": "GET /inventory",
+    "query": {
+      "quantity": 16
+    },
+    "status": 200,
+    "expected": {
+      "available": false
+    }
+  },
+  {
+    "target": "GET /health",
+    "status": 200,
+    "expected": {
+      "status": "ok"
+    }
+  },
+  {
+    "target": "stock.available",
+    "args": [
+      15
+    ],
+    "expected": true
+  },
+  {
+    "target": "stock.available",
+    "args": [
+      0
+    ],
+    "expected": true
+  },
+  {
+    "target": "stock.available",
+    "args": [
+      -1
+    ],
+    "raises": "ValueError"
+  }
+]

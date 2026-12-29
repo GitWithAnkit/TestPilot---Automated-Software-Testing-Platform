@@ -1,10 +1,20 @@
-from .evaluation import evaluate
-import json, os, base64, subprocess, threading, shutil, time, contextlib, re
+import base64
+import contextlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
-from flask import request, abort
-from .db import connect, one, rows, decode, dump, uid, now
-from .planning import suite, check
+
+from flask import abort, request
+
 from .archive import read_archive
+from .db import connect, decode, dump, now, one, rows, uid
+from .evaluation import evaluate
+from .planning import check, suite
 
 POOL = ThreadPoolExecutor(max_workers=2)
 IMAGE = "testpilot-runner:1"

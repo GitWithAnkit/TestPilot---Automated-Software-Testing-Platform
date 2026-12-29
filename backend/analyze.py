@@ -1,8 +1,14 @@
 """Static, bounded discovery. No imports from the project's namespace."""
 
-import ast, sys, re, io, tokenize, base64, json
-from pathlib import PurePosixPath as Path
+import ast
+import base64
+import io
+import json
+import re
+import sys
+import tokenize
 from importlib.util import resolve_name
+from pathlib import PurePosixPath as Path
 
 TECH = {
     "flask": "Flask",

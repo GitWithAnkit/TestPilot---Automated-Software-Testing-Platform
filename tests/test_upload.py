@@ -1,4 +1,7 @@
-import pytest, zipfile, stat
+import stat
+import zipfile
+
+import pytest
 from conftest import upload
 
 

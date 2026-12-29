@@ -1,8 +1,11 @@
-import re, json
-from flask import request, abort
-from .db import connect, one, rows, dump, uid, now, decode
-from .archive import read_archive
+import json
+import re
+
+from flask import abort, request
+
 from .ai import Gemini
+from .archive import read_archive
+from .db import connect, decode, dump, now, one, rows, uid
 
 
 def targets(data):

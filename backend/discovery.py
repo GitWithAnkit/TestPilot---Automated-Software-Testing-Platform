@@ -1,8 +1,12 @@
-import subprocess, base64, sys, json
+import base64
+import subprocess
+import sys
 from pathlib import Path
+
 from flask import abort
-from .db import connect, one, uid, now, dump, decode
+
 from .archive import read_archive
+from .db import connect, decode, dump, now, one, uid
 
 
 def register(app, path):

@@ -1,0 +1,50 @@
+[
+  {
+    "objective": "Reject incomplete order",
+    "target": "POST /orders",
+    "json": {},
+    "status": 400
+  },
+  {
+    "objective": "Create, retrieve and delete an order",
+    "steps": [
+      {
+        "target": "POST /orders",
+        "json": {
+          "item": "Tea"
+        },
+        "status": 201,
+        "table": "orders",
+        "rows": [
+          [
+            1,
+            "Tea"
+          ]
+        ]
+      },
+      {
+        "target": "GET /orders",
+        "status": 200,
+        "expected": {
+          "items": [
+            "Tea"
+          ]
+        }
+      },
+      {
+        "target": "DELETE /orders/<int:order_id>",
+        "path": "/orders/1",
+        "status": 204,
+        "table": "orders",
+        "rows": []
+      },
+      {
+        "target": "GET /orders",
+        "status": 200,
+        "expected": {
+          "items": []
+        }
+      }
+    ]
+  }
+]

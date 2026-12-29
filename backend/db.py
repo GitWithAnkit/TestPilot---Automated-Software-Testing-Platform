@@ -1,4 +1,6 @@
-import sqlite3, json, uuid
+import json
+import sqlite3
+import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
@@ -58,7 +60,7 @@ def initialize(path):
 
 
 def rows(db, sql, *params):
-    return [dict(r) for r in db.execute(sql, params)]
+    return [unpack(dict(r)) for r in db.execute(sql, params)]
 
 
 def one(db, sql, *params):
@@ -67,10 +69,11 @@ def one(db, sql, *params):
     r = db.execute(sql, params).fetchone()
     if r is None:
         abort(404, "Record not found")
-    return dict(r)
+    return unpack(dict(r))
 
 
 PROJECTS = """SELECT p.id,p.name,p.created,p.size,p.files,
+(SELECT json_extract(data,'$.technologies') FROM analyses WHERE project=p.id ORDER BY created DESC LIMIT 1) technologies_json,
 (SELECT count(*) FROM analyses WHERE project=p.id) analyses,
 (SELECT count(*) FROM suites s JOIN analyses a ON s.analysis=a.id WHERE a.project=p.id) suites,
 (SELECT count(*) FROM cases c JOIN suites s ON c.suite=s.id JOIN analyses a ON s.analysis=a.id WHERE a.project=p.id) cases,
@@ -100,3 +103,9 @@ def details(db, pid):
         for r in rows(db, HISTORY + " WHERE a.project=? ORDER BY r.created DESC", pid)
     ]
     return p
+
+
+def unpack(row):
+    if "technologies_json" in row:
+        row["technologies"] = json.loads(row.pop("technologies_json") or "[]")
+    return row

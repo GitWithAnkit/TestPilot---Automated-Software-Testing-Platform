@@ -1,5 +1,10 @@
-import io, zipfile, stat, unicodedata, zlib
+import io
+import stat
+import unicodedata
+import zipfile
+import zlib
 from pathlib import PurePosixPath
+
 from flask import abort
 
 MB = 1024**2

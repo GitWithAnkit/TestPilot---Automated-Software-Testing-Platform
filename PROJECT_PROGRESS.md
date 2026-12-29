@@ -20,3 +20,6 @@ Implemented backend/execution.py, runner Dockerfile, fixed dependency set and ha
 
 ## 5 · Evaluation
 Added evaluation.py, coverage detail and tests for zero-hit functions, branch totals, route gaps and failure classification. Retained coverage.py's combined percentage, with separate statement and branch counts. The offline suite passes 16 checks with one Docker check gated by PILOT_DOCKER. UI and export follow.
+
+## 6 · Integrated user interface
+Added React and Vite, responsive CSS and flight illustration, all eight sections, activity and computed outcome chart, dark theme, project history, test review, coverage gaps, reports.py and PDF snapshots. npm run build passed. Verified at 1440, 1120 and 390 px. Fixed hidden mobile project names and banner sizing. Playwright submitted a ZIP, generated and ran five selected cases in Docker, checked both failures and 93.8% coverage, exported PDF and switched themes. Reviewed PDF pages. Phase 7 expands the bundled scenarios and failure checks.

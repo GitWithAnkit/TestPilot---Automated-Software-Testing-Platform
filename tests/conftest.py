@@ -1,4 +1,8 @@
-import io, zipfile, pytest
+import io
+import zipfile
+
+import pytest
+
 from backend.app import create_app
 
 
