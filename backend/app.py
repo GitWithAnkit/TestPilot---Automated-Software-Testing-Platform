@@ -54,7 +54,7 @@ def create_app(directory=None):
         return {
             "status": "ok",
             "ai": bool(os.getenv("GEMINI_API_KEY")),
-            "model": os.getenv("GEMINI_MODEL") or "gemini-3.5-flash",
+            "model": os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite",
         }
 
     @app.get("/api/projects")
@@ -112,6 +112,10 @@ def create_app(directory=None):
     from . import discovery
 
     discovery.register(app, path)
+
+    from . import planning
+
+    planning.register(app, path)
 
     # routes
     @app.get("/")

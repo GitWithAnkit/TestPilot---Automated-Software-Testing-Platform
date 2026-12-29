@@ -19,6 +19,30 @@ TECH = {
 FUNC = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
+def examples(n):
+    result = []
+    for expr, expected in re.findall(
+        r"(?m)^\s*>>> ([^\n]{1,300})\n *([^\n]{1,300})", ast.get_docstring(n) or ""
+    )[:8]:
+        try:
+            call = ast.parse(expr, mode="eval").body
+            if (
+                not isinstance(call, ast.Call)
+                or label(call.func) != n.name
+                or call.keywords
+            ):
+                continue
+            sample = dict(
+                args=[ast.literal_eval(x) for x in call.args],
+                expected=ast.literal_eval(expected),
+            )
+            if json.loads(json.dumps(sample, allow_nan=False)) == sample:
+                result.append(sample)
+        except (ValueError, TypeError, SyntaxError):
+            pass
+    return result
+
+
 def label(node):
     return ast.unparse(node)[:180] if node else ""
 
@@ -216,6 +240,7 @@ def inspect(files):
                     qualified(x.exc) for x in ast.walk(n) if isinstance(x, ast.Raise)
                 ],
                 test=is_test(mods[m]),
+                examples=examples(n),
                 asynchronous=isinstance(n, ast.AsyncFunctionDef),
             )
         )
